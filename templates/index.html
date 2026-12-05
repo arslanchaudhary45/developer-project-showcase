@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Projects</div><div class="value">{{ stats.total }}</div></div>
+  <div class="stat"><div class="label">Stars</div><div class="value">{{ stats.stars }}</div></div>
+  <div class="stat"><div class="label">Feedback</div><div class="value">{{ stats.feedback }}</div></div>
+  <div class="stat"><div class="label">Tags</div><div class="value">{{ stats.tags }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Publish a project</h2>
+  <form method="post" action="{{ url_for('add') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="title">Project title</label>
+        <input type="text" id="title" name="title" placeholder="e.g. Kinetix" required>
+      </div>
+      <div class="field">
+        <label for="author">Author</label>
+        <input type="text" id="author" name="author" placeholder="Your name" required>
+      </div>
+      <div class="field">
+        <label for="github_url">GitHub URL</label>
+        <input type="url" id="github_url" name="github_url" placeholder="https://github.com/you/repo" required>
+      </div>
+      <div class="field">
+        <label for="tags">Tags</label>
+        <input type="text" id="tags" name="tags" placeholder="comma, separated, tags">
+      </div>
+    </div>
+    <div class="field" style="margin-top: 10px;">
+      <label for="description">Description</label>
+      <input type="text" id="description" name="description" placeholder="What does it do?" required>
+    </div>
+    <button class="btn" type="submit" style="margin-top: 12px;">Publish project</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Showcase</h2>
+  <form method="get" action="{{ url_for('index') }}">
+    <div class="form-row">
+      <div class="field">
+        <label for="search">Search</label>
+        <input type="text" id="search" name="search" value="{{ search }}" placeholder="Search title, description, author">
+      </div>
+      <div class="field">
+        <label for="tag">Tag</label>
+        <select id="tag" name="tag">
+          <option value="all">All tags</option>
+          {% for t in tags %}
+          <option value="{{ t }}" {{ 'selected' if t == tag else '' }}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button class="btn secondary" type="submit" style="margin-top: 12px;">Filter</button>
+  </form>
+  {% if projects %}
+  <table style="margin-top: 16px;">
+    <thead><tr><th>Project</th><th>Tags</th><th class="num">Stars</th><th class="num">Feedback</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for p in projects %}
+      <tr>
+        <td><strong><a href="{{ url_for('project', project_id=p.id) }}">{{ p.title }}</a></strong><br><span class="help">by {{ p.author }} &middot; #{{ p.id }} &middot; {{ p.created }}</span><br>{{ p.description }}<br><a href="{{ p.github_url }}" target="_blank" rel="noopener">{{ p.github_url }}</a></td>
+        <td>{% if p.tags %}{% for t in p.tags %}<span class="badge gray">{{ t }}</span> {% endfor %}{% else %}&ndash;{% endif %}</td>
+        <td class="num">{{ p.stars }}</td>
+        <td class="num">{{ p.feedback | length }}</td>
+        <td>
+          <div class="btn-row">
+            <form class="inline" method="post" action="{{ url_for('star', project_id=p.id) }}">
+              <button class="btn small" type="submit">Star</button>
+            </form>
+            <form class="inline" method="post" action="{{ url_for('delete', project_id=p.id) }}">
+              <button class="btn small danger" type="submit" data-confirm="Delete '{{ p.title }}'?">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No projects match. Publish the first one above.</p>
+  {% endif %}
+</div>
+{% endblock %}

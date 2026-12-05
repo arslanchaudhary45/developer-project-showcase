@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <h2>{{ project.title }}</h2>
+  <p class="help">by {{ project.author }} &middot; {{ project.created }} &middot; {{ project.stars }} star(s)</p>
+  <p>
+    {% if project.tags %}
+    {% for t in project.tags %}<span class="badge gray">{{ t }}</span> {% endfor %}
+    {% endif %}
+  </p>
+  <p>{{ project.description }}</p>
+  <p><a href="{{ project.github_url }}" target="_blank" rel="noopener">{{ project.github_url }}</a></p>
+  <div class="btn-row" style="margin-top: 16px;">
+    <form class="inline" method="post" action="{{ url_for('star', project_id=project.id) }}">
+      <button class="btn" type="submit">Star this project</button>
+    </form>
+    <a class="btn secondary" href="{{ url_for('index') }}">Back to showcase</a>
+    <form class="inline" method="post" action="{{ url_for('delete', project_id=project.id) }}">
+      <button class="btn danger" type="submit" data-confirm="Delete '{{ project.title }}'?">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Community feedback ({{ project.feedback | length }})</h2>
+  {% if project.feedback %}
+  <table>
+    <thead><tr><th>From</th><th>Feedback</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for f in project.feedback %}
+      <tr><td><strong>{{ f.author }}</strong></td><td>{{ f.text }}</td><td>{{ f.created }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No feedback yet — be the first to comment.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('comment', project_id=project.id) }}" style="margin-top: 16px;">
+    <div class="form-row">
+      <div class="field">
+        <label for="author">Your name</label>
+        <input type="text" id="author" name="author" placeholder="Your name" required>
+      </div>
+      <div class="field">
+        <label for="text">Feedback</label>
+        <input type="text" id="text" name="text" placeholder="What do you think of this project?" required>
+      </div>
+    </div>
+    <button class="btn" type="submit" style="margin-top: 12px;">Leave feedback</button>
+  </form>
+</div>
+{% endblock %}
